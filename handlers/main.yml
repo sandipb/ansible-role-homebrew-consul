@@ -1,0 +1,23 @@
+---
+- name: restart consul
+  ansible.builtin.command:
+    cmd: "brew services restart {{ homebrew_consul_package }}"
+  when: consul_enable_service | bool
+  listen: "restart consul"
+
+- name: stop consul
+  ansible.builtin.command:
+    cmd: "brew services stop {{ homebrew_consul_package }}"
+  listen: "stop consul"
+
+- name: start consul
+  ansible.builtin.command:
+    cmd: "brew services start {{ homebrew_consul_package }}"
+  when: consul_enable_service | bool and consul_start_service | bool
+  listen: "start consul"
+
+- name: reload consul
+  ansible.builtin.command:
+    cmd: "consul reload"
+  listen: "reload consul"
+  ignore_errors: yes

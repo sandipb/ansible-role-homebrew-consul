@@ -1,0 +1,95 @@
+---
+- name: Detect Homebrew prefix
+  ansible.builtin.command:
+    cmd: brew --prefix
+  register: homebrew_prefix_result
+  changed_when: false
+  tags:
+    - consul
+    - install
+
+- name: Set Homebrew prefix fact
+  ansible.builtin.set_fact:
+    homebrew_prefix: "{{ homebrew_prefix_result.stdout }}"
+  tags:
+    - consul
+    - install
+
+- name: Add HashiCorp Homebrew tap
+  community.general.homebrew_tap:
+    name: "{{ homebrew_consul_tap }}"
+    state: present
+  tags:
+    - consul
+    - install
+
+- name: Install Consul via Homebrew
+  community.general.homebrew:
+    name: "{{ homebrew_consul_package }}"
+    state: present
+  notify:
+    - restart consul
+  tags:
+    - consul
+    - install
+
+- name: Create Consul configuration directory
+  ansible.builtin.file:
+    path: "{{ consul_config_dir }}"
+    state: directory
+    mode: '0755'
+  tags:
+    - consul
+    - config
+
+- name: Create Consul data directory
+  ansible.builtin.file:
+    path: "{{ consul_data_dir }}"
+    state: directory
+    mode: '0755'
+  tags:
+    - consul
+    - config
+
+- name: Generate Consul configuration file
+  ansible.builtin.template:
+    src: consul.hcl.j2
+    dest: "{{ consul_config_file }}"
+    mode: '0644'
+    backup: yes
+  notify:
+    - restart consul
+  tags:
+    - consul
+    - config
+
+- name: Check if Consul service is available
+  ansible.builtin.command:
+    cmd: brew services list
+  register: brew_services_list
+  changed_when: false
+  tags:
+    - consul
+    - service
+
+- name: Enable and start Consul service
+  ansible.builtin.command:
+    cmd: "brew services start {{ homebrew_consul_package }}"
+  when: 
+    - consul_enable_service | bool
+    - consul_start_service | bool
+    - homebrew_consul_package not in (brew_services_list.stdout | regex_findall(r'(\S+)\s+started'))
+  tags:
+    - consul
+    - service
+
+- name: Enable Consul service (without starting)
+  ansible.builtin.command:
+    cmd: "brew services enable {{ homebrew_consul_package }}"
+  when:
+    - consul_enable_service | bool
+    - not (consul_start_service | bool)
+    - homebrew_consul_package not in (brew_services_list.stdout | regex_findall(r'(\S+)\s+started'))
+  tags:
+    - consul
+    - service

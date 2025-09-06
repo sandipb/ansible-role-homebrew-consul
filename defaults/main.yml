@@ -1,0 +1,58 @@
+---
+# Consul installation and configuration defaults
+
+# Homebrew configuration
+homebrew_consul_tap: "hashicorp/tap"
+homebrew_consul_package: "hashicorp/tap/consul"
+
+# Consul configuration directory and files
+consul_config_dir: "{{ ansible_facts['homebrew_prefix'] | default('/opt/homebrew') }}/etc/consul"
+consul_config_file: "{{ consul_config_dir }}/consul.hcl"
+consul_data_dir: "{{ ansible_facts['homebrew_prefix'] | default('/opt/homebrew') }}/var/lib/consul"
+
+# Consul agent configuration
+consul_datacenter: "dc1"
+consul_node_name: "{{ ansible_hostname }}"
+consul_bind_addr: "127.0.0.1"
+consul_client_addr: "127.0.0.1"
+consul_server: false
+consul_ui_config: 
+  enabled: false
+
+# Consul ports
+consul_ports:
+  grpc: 8502
+  http: 8500
+  https: -1
+  serf_lan: 8301
+  serf_wan: 8302
+  server: 8300
+  sidecar_min_port: 21000
+  sidecar_max_port: 21255
+  expose_min_port: 21500
+  expose_max_port: 21755
+
+# Consul logging
+consul_log_level: "INFO"
+consul_enable_syslog: false
+
+# Consul connect and service mesh
+consul_connect:
+  enabled: false
+
+# Performance settings
+consul_performance:
+  raft_multiplier: 1
+
+# Security settings
+consul_encrypt_verify_incoming: true
+consul_encrypt_verify_outgoing: true
+consul_verify_server_hostname: false
+
+# Cluster joining configuration
+consul_retry_join: []
+# Example: consul_retry_join: ["consul-server-1.example.com", "consul-server-2.example.com"]
+
+# Service management
+consul_enable_service: true
+consul_start_service: true
